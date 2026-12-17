@@ -1,30 +1,74 @@
 [
   {
-    "id": 1,
-    "name": "PORTAL-MEDICINA",
-    "description": "Portal para calendario académico y gestión médica.",
-    "language": "JavaScript",
-    "html_url": "https://github.com/defcarlosasnp/portal-medicina"
-  },
-  {
-    "id": 2,
-    "name": "PEUMAYEN-SPA",
-    "description": "Desarrollo web para gestión de servicios.",
+    "id": 1027876819,
+    "name": "portafolio",
+    "description": "portafolio personal",
     "language": "HTML",
-    "html_url": "https://github.com/defcarlosasnp/Peumayen-spa"
+    "html_url": "https://github.com/defcarlosasnp/portafolio",
+    "pushed_at": "2026-12-14T15:06:07Z"
   },
   {
-    "id": 3,
-    "name": "E-COMMERCE",
-    "description": "Prueba técnica de plataforma de ventas.",
-    "language": "PHP",
-    "html_url": "https://github.com/defcarlosasnp/e-commerce"
+    "id": 1496371488,
+    "name": "mis-lucas",
+    "description": "app para mantener un control de gastos mensuales",
+    "language": "TypeScript",
+    "html_url": "https://github.com/defcarlosasnp/mis-lucas",
+    "pushed_at": "2026-12-14T14:48:01Z"
   },
-    {
-    "id": 4,
-    "name": "PORTAFOLIO",
-    "description": "Portafolio academico.",
-    "language": "Python",
-    "html_url": "https://defcarlosasnp.github.io/portafolio/"
+  {
+    "id": 1444234556,
+    "name": "bibli",
+    "description": "Biblioteca local de libros PDF y EPUB para web y móvil, con Lumi, un búho lector 🦉",
+    "language": "Vue",
+    "html_url": "https://github.com/defcarlosasnp/bibli",
+    "pushed_at": "2026-11-30T10:24:58Z"
+  },
+  {
+    "id": 1466836059,
+    "name": "anatomed-3d",
+    "description": "Atlas anatómico 3D interactivo para estudiar anatomía y fisiología (corazón, pulmones, estómago, hígado, riñón, nefrona y encéfalo)",
+    "language": "JavaScript",
+    "html_url": "https://github.com/defcarlosasnp/anatomed-3d",
+    "pushed_at": "2026-11-22T16:15:52Z"
+  },
+  {
+    "id": 1438581997,
+    "name": "CotiTcg",
+    "description": "proyecto para realizar busquedas de productos al mejor precio mercado",
+    "language": "HTML",
+    "html_url": "https://github.com/defcarlosasnp/CotiTcg",
+    "pushed_at": "2026-10-29T19:09:41Z"
+  },
+  {
+    "id": 1205203204,
+    "name": "portal-medicina",
+    "description": "portal para calendario academico",
+    "language": "JavaScript",
+    "html_url": "https://github.com/defcarlosasnp/portal-medicina",
+    "pushed_at": "2026-04-16T15:01:58Z"
+  },
+  {
+    "id": 1183355688,
+    "name": "Peumayen-spa",
+    "description": "desarrollo para un quincho",
+    "language": "HTML",
+    "html_url": "https://github.com/defcarlosasnp/Peumayen-spa",
+    "pushed_at": "2026-04-13T18:06:10Z"
+  },
+  {
+    "id": 1207122472,
+    "name": "dev-terminal",
+    "description": "terminal para visualizar mis proyectos",
+    "language": "Vue",
+    "html_url": "https://github.com/defcarlosasnp/dev-terminal",
+    "pushed_at": "2026-04-10T15:54:52Z"
+  },
+  {
+    "id": 1146167666,
+    "name": "E-commerce",
+    "description": "Prueba Técnica",
+    "language": "HTML",
+    "html_url": "https://github.com/defcarlosasnp/E-commerce",
+    "pushed_at": "2026-02-01T16:12:23Z"
   }
 ]

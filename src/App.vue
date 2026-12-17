@@ -1,8 +1,9 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, nextTick, onMounted } from 'vue'
 import { getRepos } from './services/github'
 import { getWeather, getWeatherStatus } from './services/weather'
 import { checkServiceStatus } from './services/monitor'
+import { proyectos } from './data/proyectos'
 
 const currentTime = ref(new Date().toLocaleTimeString())
 const repos = ref([])
@@ -10,52 +11,75 @@ const weather = ref(null)
 const systemNodes = ref([])
 const loading = ref(true)
 const command = ref('')
-const lastCommand = ref('Esperando entrada...')
+const output = ref(["Escribe 'help' para ver los comandos."])
+const outputBox = ref(null)
+const history = []
+let historyIndex = 0
 
-const executeCommand = () => {
-  const cmd = command.value.toLowerCase().trim()
-  
-  if (cmd === 'help') {
-    lastCommand.value = 'Comandos: open [name], clear, health, about'
-  } else if (cmd.startsWith('open ')) {
-    const target = cmd.split(' ')[1]
-    const sites = {
-      'medicina': 'https://portal-medicina-8pfk81fsf-defcarlosasnps-projects.vercel.app/',
-      'spa': 'https://defcarlosasnp.github.io/Peumayen-spa/',
-      'portafolio': 'https://defcarlosasnp.github.io/portafolio/',
-      'tcg': 'https://tcg-buin.wuaze.com/'
-    }
-    if (sites[target]) {
-      window.open(sites[target], '_blank')
-      lastCommand.value = `Abriendo ${target}...`
-    } else {
-      lastCommand.value = 'Error: Sitio no encontrado.'
-    }
-  } else if (cmd === 'clear') {
-    lastCommand.value = 'Consola limpia.'
-  } else {
-    lastCommand.value = `Comando no reconocido: ${cmd}`
-  }
-  
-  command.value = ''
+const print = async (...lines) => {
+  output.value.push(...lines)
+  await nextTick()
+  if (outputBox.value) outputBox.value.scrollTop = outputBox.value.scrollHeight
 }
 
+const checkNodes = async () => {
+  systemNodes.value = await checkServiceStatus(proyectos.map(({ nombre, url }) => ({ name: nombre, url })))
+}
+
+const commands = {
+  help: () => print(
+    'ls            lista los proyectos',
+    'open [id]     abre un proyecto',
+    'health        revisa el estado de los sitios',
+    'about         sobre mí',
+    'clear         limpia la consola'
+  ),
+  ls: () => print(...proyectos.map(({ id, info }) => `${id.padEnd(13)} ${info}`)),
+  open: (target) => {
+    const proyecto = proyectos.find(({ id }) => id === target)
+    if (!proyecto) return print(target ? `Error: no existe '${target}'. Usa 'ls'.` : 'Uso: open [id]')
+    window.open(proyecto.url, '_blank', 'noopener')
+    print(`Abriendo ${proyecto.nombre}...`)
+  },
+  health: async () => {
+    print('Revisando sitios...')
+    await checkNodes()
+    print(...systemNodes.value.map(({ name, status, latency }) => `${name.padEnd(16)} ${status.padEnd(8)} ${latency}`))
+  },
+  about: () => print(
+    'Carlos Calderón, ingeniero en informática en Chile.',
+    'Integro sistemas con APIs REST y automatizo datos con Python y Prefect.',
+    'GitHub: github.com/defcarlosasnp'
+  ),
+  clear: () => { output.value = [] }
+}
+
+const executeCommand = () => {
+  const entry = command.value.trim()
+  command.value = ''
+  if (!entry) return
+
+  history.push(entry)
+  historyIndex = history.length
+  print(`~ ${entry}`)
+
+  const [name, ...args] = entry.toLowerCase().split(/\s+/)
+  if (Object.hasOwn(commands, name)) commands[name](...args)
+  else print(`Comando no reconocido: ${name}. Usa 'help'.`)
+}
+
+const browseHistory = (step) => {
+  historyIndex = Math.min(Math.max(historyIndex + step, 0), history.length)
+  command.value = history[historyIndex] ?? ''
+}
+
+const formatDate = (date) => new Date(date).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' })
+
 onMounted(async () => {
-  const [reposData, weatherData, nodesData] = await Promise.all([
-    getRepos('defcarlosasnp'),
-    getWeather(),
-    checkServiceStatus([
-      { name: 'PEUMAYEN_SPA', url: 'https://defcarlosasnp.github.io/Peumayen-spa/' },
-      { name: 'PORTAL_MEDICINA', url: 'https://portal-medicina-8pfk81fsf-defcarlosasnps-projects.vercel.app/' },
-      { name: 'PORTAFOLIO_V1', url: 'https://defcarlosasnp.github.io/portafolio/' },
-      { name: 'TCG_BUIN_CMS', url: 'https://tcg-buin.wuaze.com/' }
-    ])
-  ]);
-  
-  repos.value = reposData;
-  weather.value = weatherData;
-  systemNodes.value = nodesData;
-  loading.value = false;
+  checkNodes()
+  getWeather().then((data) => { weather.value = data })
+  repos.value = await getRepos('defcarlosasnp')
+  loading.value = false
 })
 
 setInterval(() => {
@@ -64,13 +88,13 @@ setInterval(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#09090b] text-zinc-400 font-mono p-4 md:p-8 selection:bg-emerald-500 selection:text-black">
+  <div class="min-h-screen scheme-dark bg-[#09090b] text-zinc-400 font-mono p-4 md:p-8 selection:bg-emerald-500 selection:text-black">
     
     <header class="max-w-7xl mx-auto flex justify-between items-center border-b border-zinc-800 pb-4 mb-8">
       <div class="flex items-center gap-3">
         <div class="h-2 w-2 bg-emerald-500 rounded-full animate-ping"></div>
         <h1 class="text-lg font-bold text-zinc-100 tracking-tighter uppercase">
-          Dev_Terminal <span class="text-zinc-600 font-normal">v4.0</span>
+          Dev_Terminal <span class="text-zinc-600 font-normal">v5.0</span>
         </h1>
       </div>
       <div class="text-right text-[10px] md:text-xs space-y-1 uppercase tracking-widest">
@@ -95,16 +119,16 @@ setInterval(() => {
           <p class="text-xs text-zinc-600 animate-pulse italic">EJECUTANDO_PROTOCOLO_DE_BUSQUEDA...</p>
         </div>
         
-        <div v-else class="grid gap-3">
-          <div v-for="repo in repos" :key="repo.id" class="p-3 border border-zinc-800/50 rounded bg-black/40 hover:border-emerald-500/50 transition-colors group">
+        <div v-else class="grid grid-cols-1 gap-3">
+          <a v-for="repo in repos" :key="repo.id" :href="repo.html_url" target="_blank" rel="noopener" class="block min-w-0 p-3 border border-zinc-800/50 rounded bg-black/40 hover:border-emerald-500/50 transition-colors group">
             <div class="flex justify-between items-start">
               <h3 class="text-sm font-bold text-zinc-200 group-hover:text-emerald-400 uppercase tracking-tighter">
                 {{ repo.name }}
               </h3>
-              <span class="text-[10px] text-zinc-600">{{ repo.language || 'Plain Text' }}</span>
+              <span class="text-[10px] text-zinc-500 text-right shrink-0 pl-3">{{ repo.language || 'Plain Text' }} · {{ formatDate(repo.pushed_at) }}</span>
             </div>
             <p class="text-[11px] text-zinc-500 truncate mt-1">{{ repo.description || 'Sin descripción disponible' }}</p>
-          </div>
+          </a>
         </div>
       </section>
 
@@ -162,8 +186,8 @@ setInterval(() => {
 
     <footer class="max-w-7xl mx-auto mt-12 pt-4 border-t border-zinc-900/50">
       <div class="flex flex-col gap-2">
-        <div class="text-[10px] text-zinc-600 font-mono italic uppercase">
-          LAST_LOG: {{ lastCommand }}
+        <div ref="outputBox" role="log" aria-label="Salida de la consola" class="max-h-56 overflow-y-auto text-xs leading-5 text-zinc-400">
+          <p v-for="(line, i) in output" :key="i" class="whitespace-pre-wrap break-words" :class="{ 'text-emerald-400': line.startsWith('~ ') }">{{ line }}</p>
         </div>
         <div class="flex items-center gap-2 text-sm text-zinc-400">
           <span class="text-emerald-500 font-bold">~</span>
@@ -171,6 +195,12 @@ setInterval(() => {
           <input 
             v-model="command"
             @keyup.enter="executeCommand"
+            @keydown.up.prevent="browseHistory(-1)"
+            @keydown.down.prevent="browseHistory(1)"
+            aria-label="Comando"
+            autocapitalize="off"
+            autocomplete="off"
+            spellcheck="false"
             type="text"
             class="bg-transparent border-none outline-none flex-1 text-emerald-400 font-mono focus:ring-0"
             placeholder="escribe 'help'..."
